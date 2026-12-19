@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#091525">
+<title>AZIZ 200 | حاسبة الربح الصافي</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#091525;--panel:#14263d;--gold:#e5bc65;--border:#806b40;--green:#38d58b;--muted:#b7c5d6}
+body{margin:0;background:var(--bg);color:var(--gold);font:16px system-ui,-apple-system,sans-serif}
+main{width:min(100%,580px);margin:0 auto;padding:24px 20px max(30px,env(safe-area-inset-bottom))}
+header{text-align:center;margin:2px 0 26px}
+h1{font-size:36px;letter-spacing:1.5px;margin:0 0 7px;font-weight:800}
+h2{font-size:19px;margin:0;font-weight:600}
+label{display:block;color:var(--muted);font-size:14px;margin:14px 0 7px}
+input,button{font:inherit;width:100%;min-height:49px;border-radius:11px;padding:12px 14px}
+input{border:1px solid var(--border);background:var(--panel);color:white}
+input::placeholder{color:#8494a8}
+input[dir=ltr]{text-align:left;font-variant-numeric:tabular-nums}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button{font-weight:750;cursor:pointer;border:none;color:var(--bg);background:var(--gold)}
+button:active{filter:brightness(1.12)}
+#calculate{margin-top:19px}
+#reset{margin-top:17px;background:#991b1b;color:#fff}
+.line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid #293b50}
+.num{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;color:#fff;font-weight:600;white-space:nowrap}
+#results{margin-top:14px}
+.result-card{border:1px solid var(--green);border-radius:16px;background:var(--panel);text-align:center;padding:22px 14px;margin-top:16px}
+.result-card h3{margin:0 0 8px;font-size:17px;font-weight:650}
+.big{font-size:35px;font-weight:800;direction:ltr;unicode-bidi:isolate;color:var(--green);font-variant-numeric:tabular-nums;margin:6px 0}
+.result-card p{font-size:15px;color:white;margin:9px 0}
+.result-card hr{border:0;border-top:1px solid #344254;margin:18px 0}
+.caption{font-size:13px;color:var(--muted)}
+.note{font-size:12px;line-height:1.7;text-align:center;color:var(--muted);margin-top:16px}
+a{color:var(--gold)}
+.error{color:#ff7373;margin:12px 0 0;font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:360px){main{padding:16px 12px}h1{font-size:31px}.big{font-size:30px}.line{font-size:14px}}
+
+.gauge{display:block;width:100%;max-width:390px;margin:12px auto 8px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.stat{background:var(--panel);border-radius:12px;min-width:0;padding:15px 7px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
+.stat .num{color:var(--gold);font-size:clamp(15px,4vw,22px);white-space:normal;overflow-wrap:anywhere;font-weight:750}
+.stat .caption{line-height:1.5}
+.copy{background:#17653d;color:#fff;margin-top:13px;min-height:45px}
+.copy-status{font-size:13px;color:var(--green);margin-top:8px}
+.goals{background:var(--panel);border-radius:14px;padding:16px 10px;margin-top:16px}
+.goals h3{margin:0 0 12px;font-size:19px;text-align:center}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th,td{text-align:center;padding:12px 3px;border-bottom:1px solid #344254;font-size:14px}
+th{font-size:13px;color:var(--muted);font-weight:600}
+td .num{font-size:clamp(12px,3.5vw,17px);white-space:normal;overflow-wrap:anywhere}
+td:last-child .num{color:var(--green)}
+tr.selected{background:#183a39}
+tr.selected td:first-child{border-radius:0 9px 9px 0}
+tr.selected td:last-child{border-radius:9px 0 0 9px}
+tbody tr:last-child td{border-bottom:none}
+.result-card .big{font-size:clamp(27px,7.5vw,36px);overflow-wrap:anywhere}
+</style></head>
+<body><main>
+<header><h1>AZIZ 200</h1><h2>حاسبة الربح الصافي</h2></header>
+<form id="calculator">
+<label for="company">اسم الشركة</label><input id="company" type="text" maxlength="80" placeholder="اسم الشركة" autocomplete="off">
+<label for="symbol">رمز الشركة</label><input id="symbol" dir="ltr" type="text" maxlength="15" placeholder="ABC" autocomplete="off" autocapitalize="characters" spellcheck="false">
+<label for="buyPrice">سعر شراء السهم بالدولار</label><input id="buyPrice" type="number" dir="ltr" min="0.0001" max="100000" step="0.0001" inputmode="decimal" placeholder="0.6500" required>
+<label for="quantity">عدد الأسهم</label><input id="quantity" type="number" dir="ltr" min="1" max="1000000" step="1" inputmode="numeric" placeholder="200" required>
+<label for="goal">الربح المطلوب بالدولار</label><input id="goal" type="number" dir="ltr" min="0" max="1000000" step="0.01" inputmode="decimal" value="20.00" required>
+<button type="submit" id="calculate">احسب سعر البيع</button>
+<p id="error" class="error" role="alert" hidden></p>
+</form>
+<section id="results" aria-live="polite" hidden>
+<svg class="gauge" viewBox="0 0 320 180" role="img" aria-label="صافي الربح المستهدف">
+<path d="M40 145 A120 120 0 0 1 280 145" fill="none" stroke="#344254" stroke-width="16" stroke-linecap="round"/>
+<path id="gaugeArc" d="M40 145 A120 120 0 0 1 280 145" fill="none" stroke="#38d58b" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100"/>
+<text id="profit" x="160" y="100" font-size="36" font-weight="800" text-anchor="middle" fill="#38d58b" direction="ltr"></text>
+<text x="160" y="125" font-size="13" text-anchor="middle" fill="#e5bc65">صافي الربح المستهدف</text>
+<text x="40" y="174" font-size="12" text-anchor="middle" fill="#e5bc65" direction="ltr">$0</text>
+<text id="gaugeGoal" x="280" y="174" font-size="12" text-anchor="middle" fill="#e5bc65" direction="ltr"></text>
+</svg>
+<div class="stats">
+<div class="stat"><span class="caption">قيمة الشراء</span><span class="num" id="gross"></span></div>
+<div class="stat"><span class="caption">عمولة الشراء</span><span class="num" id="buyFee"></span></div>
+<div class="stat"><span class="caption">إجمالي تكلفة الشراء</span><span class="num" id="cost"></span></div>
+<div class="stat"><span class="caption">عمولة البيع المتوقعة</span><span class="num" id="sellFee"></span></div>
+<div class="stat"><span class="caption">إجمالي العمولات</span><span class="num" id="totalFees"></span></div>
+<div class="stat"><span class="caption">سعر التعادل</span><span class="num" id="breakEven"></span></div>
+</div>
+<div class="result-card">
+<h3>سعر البيع المطلوب</h3><div id="target" class="big"></div>
+<p>الارتفاع المطلوب: <b id="rise" class="num"></b> سنت</p>
+<p>نسبة الصعود: <b id="percent" class="num"></b></p>
+<button id="copyPrice" class="copy" type="button">نسخ سعر البيع</button>
+<div class="copy-status" id="copyStatus" role="status" hidden></div>
+</div>
+<div class="goals"><h3>أهداف الربح الصافي</h3>
+<table><thead><tr><th scope="col">الهدف</th><th scope="col">سعر البيع</th><th scope="col">الصافي</th></tr></thead><tbody id="goalRows"></tbody></table>
+<p class="note">جميع الأهداف تتجاوز قيمة الربح المطلوبة بعد الرسوم التقديرية والضريبة.</p>
+</div>
+</section>
+<button type="button" id="reset">مسح البيانات وحساب جديد</button>
+<p class="note">الرسوم تقديرية وفق <a href="https://www.sahmcapital.com/support/detail/us-stock-fees-schedule" target="_blank" rel="noopener">تعرفة سهم للأسهم الأمريكية</a> وتشمل ضريبة 15%. الفاتورة الفعلية هي المرجع النهائي. سعر البيع مقرب للأعلى؛ لا يعني أنه سيتحقق في السوق.</p>
+</main>
+<script>
+"use strict";
+/* CALC_START — all monetary results use integer cents; price is integer ten-thousandths. */
+const cent=n=>Math.round(n*100+1e-8);
+const priceUnits=n=>Math.round(n*10000);
+const gross=(q,u)=>Math.round(q*u/100);
+function fee(q,u,sell,vat=true){
+ const p=u/10000, value=q*p, parts={
+ commission:cent(Math.min(Math.max(q*.015,p<=5?.49:1.99),value*.015)),
+ settlement:cent(Math.min(Math.max(q*.003,.01),value*.07)),
+ cat:cent(Math.max(q*.000003,.01)),
+ sec:sell?cent(Math.max(value*.0000206,.01)):0,
+ finra:sell?cent(Math.min(Math.max(q*.000195,.01),9.79)):0};
+ const base=Object.values(parts).reduce((a,b)=>a+b,0);parts.vat=vat?Math.round(base*.15):0;parts.total=base+parts.vat;return parts;
+}
+function net(q,b,u,buyFee,vat=true){return gross(q,u)-gross(q,b)-buyFee-fee(q,u,true,vat).total}
+function tick(u){return u<10000?1:100}
+function ceilTick(u){return Math.ceil(u/tick(u))*tick(u)}
+function targetFor(q,b,buyFee,goalCents,vat=true,strict=true){
+ const threshold=goalCents+(strict?1:0), ok=u=>net(q,b,u,buyFee,vat)>=threshold;
+ // Search separately by fee tier/tick regime; the minimum fee can change at $5.
+ for(const [start,end,step] of [[1,9999,1],[10000,50000,100],[50100,1000000000,100]]){
+   let l=Math.ceil(Math.max(b,start)/step),r=Math.floor(end/step);if(l>r||!ok(r*step))continue;
+   while(l<r){const m=Math.floor((l+r)/2);if(ok(m*step))r=m;else l=m+1}
+   if(ok(l*step))return l*step;
+ }throw Error('تعذر تحديد السعر ضمن نطاق الحاسبة');
+}
+function calculate(q,b,goalCents,vat=true,override=null){
+ if(!Number.isSafeInteger(q)||q<1||q>1000000||!Number.isSafeInteger(b)||b<1||b>1000000000||!Number.isSafeInteger(goalCents)||goalCents<0||goalCents>100000000)throw Error('تحقق من السعر والكمية والهدف');
+ const buy=fee(q,b,false,vat),buyFee=override===null?buy.total:override;
+ const target=targetFor(q,b,buyFee,goalCents,vat),breakEven=targetFor(q,b,buyFee,0,vat,false);
+ const sell=fee(q,target,true,vat);
+ return {q,b,goalCents,vat,buy,buyFee,target,breakEven,sell,gross:gross(q,b),cost:gross(q,b)+buyFee,profit:net(q,b,target,buyFee,vat)};
+}
+/* CALC_END */
+const $=id=>document.getElementById(id);
+const m=c=>'$'+(c/100).toFixed(2);
+const p=u=>'$'+(u/10000).toFixed(4);
+let currentTarget=null;
+function clearResult(){currentTarget=null;$('results').hidden=true;$('error').hidden=true;$('copyStatus').textContent='';$('copyStatus').hidden=true;$('goalRows').replaceChildren();}
+function displayCalculation(){
+ clearResult();
+ const q=Number($('quantity').value), price=Number($('buyPrice').value), goal=Number($('goal').value);
+ try{
+   if(!$('buyPrice').value||!$('quantity').value||!$('goal').value||!Number.isFinite(price)||Math.abs(price*10000-priceUnits(price))>1e-5||!Number.isFinite(goal)||Math.abs(goal*100-cent(goal))>1e-5)throw Error('تحقق من سعر الشراء وعدد الأسهم والربح المطلوب.');
+   const c=calculate(q,priceUnits(price),cent(goal),true);
+   const values={gross:m(c.gross),buyFee:m(c.buyFee),cost:m(c.cost),sellFee:m(c.sell.total),totalFees:m(c.buyFee+c.sell.total),breakEven:p(c.breakEven),target:p(c.target),rise:((c.target-c.b)/100).toFixed(2),percent:((c.target/c.b-1)*100).toFixed(2)+'%',profit:m(c.profit)};
+   for(const [id,value] of Object.entries(values))$(id).textContent=value;
+   currentTarget=(c.target/10000).toFixed(4);
+   const profitText=m(c.profit);
+   $('profit').setAttribute('font-size',profitText.length>12?'20':profitText.length>9?'27':'36');
+   $('gaugeGoal').textContent='$'+(cent(goal)/100).toLocaleString('en-US',{maximumFractionDigits:2});
+   $('gaugeArc').setAttribute('stroke-dasharray',Math.min(100,Math.max(0,c.profit/Math.max(1,c.goalCents)*100))+' 100');
+   const rows=$('goalRows');
+   for(const g of [10,20,30,40,50]){
+     const row=document.createElement('tr');
+     if(cent(goal)===g*100)row.className='selected';
+     let values;
+     try{const t=calculate(q,priceUnits(price),g*100,true);values=['$'+g,(t.target/10000).toFixed(4),m(t.profit)];}
+     catch{values=['$'+g,'—','—'];}
+     for(const value of values){const cell=document.createElement('td'),span=document.createElement('span');span.className='num';span.textContent=value;cell.appendChild(span);row.appendChild(cell);}
+     rows.appendChild(row);
+   }
+   $('results').hidden=false;
+ }catch(e){$('error').textContent=e.message;$('error').hidden=false;}
+}
+$('calculator').addEventListener('submit',e=>{e.preventDefault();displayCalculation()});
+$('calculator').addEventListener('input',clearResult);
+$('reset').addEventListener('click',()=>{$('calculator').reset();$('goal').value='20.00';clearResult();$('company').focus();});
+$('copyPrice').addEventListener('click',async()=>{
+ const requested=currentTarget;if(!requested)return;
+ let copied=false;
+ try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(requested);copied=true;}}catch{}
+ if(!copied){
+   const input=document.createElement('textarea');input.value=requested;input.setAttribute('readonly','');input.style.cssText='position:fixed;left:0;top:0;opacity:0;pointer-events:none';document.body.appendChild(input);
+   try{input.focus();input.select();input.setSelectionRange(0,input.value.length);copied=document.execCommand('copy');}catch{}finally{input.remove();}
+ }
+ if(requested!==currentTarget)return;
+ $('copyStatus').textContent=copied?'تم نسخ سعر البيع: '+requested:'تعذر النسخ تلقائيًا؛ حدد السعر وانسخه يدويًا.';
+ $('copyStatus').hidden=false;
+});
+</script></body></html>
